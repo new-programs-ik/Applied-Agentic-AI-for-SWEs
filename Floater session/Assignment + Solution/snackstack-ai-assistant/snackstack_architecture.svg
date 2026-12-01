@@ -62,7 +62,7 @@
 <text class="title title-green" x="340" y="587" text-anchor="middle" dominant-baseline="central">Synthesizer</text>
 
 <rect class="box-teal" x="80" y="650" width="160" height="56" rx="8" stroke-width="0.5"/>
-<text class="title title-teal" x="160" y="670" text-anchor="middle" dominant-baseline="central">OpenAI TTS</text>
+<text class="title title-teal" x="160" y="670" text-anchor="middle" dominant-baseline="central">Kokoro TTS</text>
 <text class="sub" x="160" y="688" text-anchor="middle" dominant-baseline="central">speaker.py</text>
 <rect class="box-gray" x="440" y="650" width="160" height="56" rx="8" stroke-width="0.5"/>
 <text class="title title-gray" x="520" y="670" text-anchor="middle" dominant-baseline="central">Text output</text>

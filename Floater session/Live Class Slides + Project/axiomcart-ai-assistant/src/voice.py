@@ -2,7 +2,7 @@
 Voice I/O layer.
 
 VoiceRecorder – microphone → WAV → Whisper STT → text
-VoiceSpeaker  – text → OpenAI TTS → playback
+VoiceSpeaker  – text → Kokoro TTS → playback
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ import numpy as np
 import sounddevice as sd
 import soundfile as sf
 
-from src.config import get_logger, openai_client
+from src.config import STT_MODEL, TTS_MODEL, get_logger, openai_client
 
 logger = get_logger("voice")
 
@@ -59,7 +59,7 @@ class VoiceRecorder:
 
         try:
             result = openai_client.audio.transcriptions.create(
-                model="whisper-1", file=buf, language=language,
+                model=STT_MODEL, file=buf, language=language,
             )
             logger.info("Transcription: %r", result.text)
             return result.text
@@ -92,6 +92,16 @@ VOICE_OPTIONS = {
     "shimmer": "Female, soft and gentle",
 }
 
+# Friendly name -> Kokoro voice ID
+VOICE_IDS = {
+    "alloy":   "af_alloy",
+    "echo":    "am_echo",
+    "fable":   "bm_fable",
+    "onyx":    "am_onyx",
+    "nova":    "af_nova",
+    "shimmer": "af_heart",  # Kokoro has no "shimmer"; this is a substitute
+}
+
 
 class VoiceSpeaker:
     """Convert text to speech and play it back."""
@@ -107,7 +117,11 @@ class VoiceSpeaker:
         out_path = os.path.join(self._out_dir, f"tts_{uuid.uuid4().hex[:8]}.mp3")
         try:
             resp = openai_client.audio.speech.create(
-                model="tts-1", voice=self.voice, input=text, speed=self.speed,
+                model=TTS_MODEL,
+                voice=VOICE_IDS[self.voice],
+                input=text,
+                speed=self.speed,
+                response_format="mp3",  # OpenRouter defaults to raw PCM
             )
             resp.stream_to_file(out_path)
             logger.info("TTS saved → %s", out_path)

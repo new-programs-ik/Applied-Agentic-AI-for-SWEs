@@ -11,7 +11,7 @@ Accepts text or voice input, routes queries through an orchestrator to specialis
 ```bash
 cd snackstack
 
-# 1. Set your OpenAI API key (pick one)
+# 1. Set your OpenRouter API key (pick one)
 cp .env.example .env               # then paste your key in .env
 # OR if it's already in your system environment, skip this step
 
@@ -125,7 +125,7 @@ Available TTS voices: `alloy` · `echo` · `fable` · `onyx` · `nova` · `shimm
    - **Menu agent** → conditionally calls `search_menu_catalog` (ChromaDB RAG) when the query is food-related. Greetings skip the tool entirely.
    - **Order agent** → conditionally calls `get_order_status`. If no identifier is found in the query, it first triggers `interrupt()` to ask the user (HITL).
 4. **Synthesizer** — merges responses from whichever agents ran into a single TTS-friendly reply.
-5. **Output** — spoken aloud via OpenAI TTS in voice mode, or printed to the terminal.
+5. **Output** — spoken aloud via Kokoro TTS in voice mode, or printed to the terminal.
 
 Dashed arrows indicate **conditional edges**; solid arrows are fixed edges. The loop-back arrows on the outside show tools routing back to their agent. Conversation history persists across turns via **MemorySaver** with a `thread_id`, so follow-up queries like "what's the price?" work without repeating context.
 
@@ -138,7 +138,7 @@ snackstack/
 ├── snackstack/
 │   ├── __init__.py
 │   ├── main.py              # CLI entry point (text / voice modes)
-│   ├── config.py            # LLM, embeddings, OpenAI client
+│   ├── config.py            # LLM, embeddings, OpenRouter client
 │   ├── state.py             # Shared StackState definition
 │   ├── graph.py             # StateGraph builder & compiler
 │   ├── logger.py            # Centralized logging
@@ -161,7 +161,7 @@ snackstack/
 │   │
 │   └── voice/
 │       ├── recorder.py      # Mic → Whisper STT
-│       └── speaker.py       # Text → OpenAI TTS
+│       └── speaker.py       # Text → Kokoro TTS
 │
 ├── pyproject.toml
 ├── .env.example
@@ -228,7 +228,7 @@ In **voice mode** (`--voice`), HITL prompts are spoken aloud via TTS and the use
 | **Structured output** — Pydantic schema for routing | `orchestrator.py` |
 | **Human-in-the-Loop** — `interrupt()` + `Command(resume=)` (voice-aware) | `order_agent.py`, `main.py` |
 | **Multi-turn memory** — `MemorySaver` + conversation context passed to orchestrator & agents | `graph.py`, `orchestrator.py`, `menu_agent.py` |
-| **Voice I/O** — Whisper STT + OpenAI TTS, playback via `sounddevice` | `voice/recorder.py`, `voice/speaker.py` |
+| **Voice I/O** — Whisper STT + Kokoro TTS (via OpenRouter), playback via `sounddevice` | `voice/recorder.py`, `voice/speaker.py` |
 
 ---
 

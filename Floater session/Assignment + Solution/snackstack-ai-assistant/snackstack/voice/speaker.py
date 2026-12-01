@@ -1,5 +1,5 @@
 """
-voice/speaker.py — Text-to-speech via OpenAI TTS (terminal playback).
+voice/speaker.py — Text-to-speech with Kokoro via OpenRouter (terminal playback).
 """
 
 import os
@@ -9,7 +9,7 @@ import uuid
 import sounddevice as sd
 import soundfile as sf
 
-from snackstack.config import openai_client
+from snackstack.config import TTS_MODEL, openai_client
 from snackstack.logger import setup_logger
 
 logger = setup_logger("snackstack.speaker")
@@ -21,6 +21,16 @@ VOICE_OPTIONS = {
     "onyx":    "Deep male, authoritative",
     "nova":    "Female, warm and friendly",
     "shimmer": "Female, soft and gentle",
+}
+
+# Friendly name -> Kokoro voice ID
+VOICE_IDS = {
+    "alloy":   "af_alloy",
+    "echo":    "am_echo",
+    "fable":   "bm_fable",
+    "onyx":    "am_onyx",
+    "nova":    "af_nova",
+    "shimmer": "af_heart",  # Kokoro has no "shimmer"; this is a substitute
 }
 
 
@@ -37,7 +47,11 @@ class VoiceSpeaker:
         out_path = os.path.join(self._out_dir, f"tts_{uuid.uuid4().hex[:8]}.mp3")
         try:
             resp = openai_client.audio.speech.create(
-                model="tts-1", voice=self.voice, input=text, speed=self.speed,
+                model=TTS_MODEL,
+                voice=VOICE_IDS[self.voice],
+                input=text,
+                speed=self.speed,
+                response_format="mp3",  # OpenRouter defaults to raw PCM
             )
             resp.stream_to_file(out_path)
             logger.info("TTS saved → %s", out_path)

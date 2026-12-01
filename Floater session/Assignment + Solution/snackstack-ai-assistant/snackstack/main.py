@@ -26,7 +26,7 @@ class SnackStackAssistant:
     def __init__(self, voice: str = "nova", speak: bool = False):
         self.graph = build_graph()
         self.recorder = VoiceRecorder()
-        self.speaker = VoiceSpeaker(voice=voice, speed=1.05) if speak else None
+        self.speaker = VoiceSpeaker(voice=voice, speed=1.0) if speak else None  # not every Kokoro provider supports other speeds
         self.thread_id = str(uuid.uuid4())
 
     @property

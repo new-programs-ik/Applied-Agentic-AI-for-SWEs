@@ -36,7 +36,7 @@ class AxiomCartAssistant:
 
         if enable_voice:
             self.recorder = VoiceRecorder()
-            self.speaker  = VoiceSpeaker(voice=voice, speed=1.1)
+            self.speaker  = VoiceSpeaker(voice=voice, speed=1.0)  # not every Kokoro provider supports other speeds
         else:
             self.recorder = None
             self.speaker  = None

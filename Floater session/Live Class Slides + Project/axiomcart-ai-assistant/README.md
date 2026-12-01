@@ -40,7 +40,7 @@ START → orchestrator ─┬─ product_agent ──→ synthesizer → END
 | **Order tracking** | Orders are looked up by ID (e.g. `ORD101`) or customer email from the order database. |
 | **Conversation memory** | A `MemorySaver` checkpointer persists state across turns, so multi-turn conversations "just work". |
 | **Human escalation** | Creates a support ticket with priority levels and (optionally) sends an email notification via Resend. |
-| **Voice I/O** | Microphone input + OpenAI TTS output for a fully spoken conversational experience. |
+| **Voice I/O** | Microphone input (Whisper) + Kokoro TTS output, both via OpenRouter, for a fully spoken conversational experience. |
 | **Response synthesis** | When both agents contribute, an LLM merges the results into a single, natural reply. |
 
 ---
@@ -50,7 +50,7 @@ START → orchestrator ─┬─ product_agent ──→ synthesizer → END
 ```
 src/
 ├── main.py        # CLI entry point — text REPL, voice loop, or single query
-├── config.py      # Logger, API keys, OpenAI/LangChain client setup
+├── config.py      # Logger, API key, models, OpenRouter client setup
 ├── state.py       # LangGraph state definitions (AxiomCartState, WorkerInput, etc.)
 ├── graph.py       # Builds & compiles the StateGraph with MemorySaver checkpointer
 ├── nodes.py       # All four graph nodes + agent subgraphs (model ⇄ tools loops)
@@ -112,7 +112,7 @@ Here's what happens when a user sends _"My order is delayed and I want to see so
 
 - **Python 3.10+**
 - **[uv](https://docs.astral.sh/uv/)** (recommended) or pip
-- **OpenAI API key** with access to `gpt-4o` and `text-embedding-3-small`
+- **OpenRouter API key** (one key covers chat, embeddings, and voice)
 - A microphone + speakers for voice mode
 
 ---
@@ -164,8 +164,8 @@ pip install -r requirements.txt
 |---|---|
 | `langgraph` | Graph orchestration, checkpointing, HITL interrupts |
 | `langchain-core` | Message types, tool decorator |
-| `langchain-openai` | ChatOpenAI LLM + OpenAI Embeddings |
-| `openai` | Raw client for TTS / Whisper (voice mode) |
+| `langchain-openai` | ChatOpenAI LLM + embeddings (pointed at OpenRouter) |
+| `openai` | Raw client for TTS / Whisper via OpenRouter (voice mode) |
 | `python-dotenv` | `.env` file loading |
 | `pydantic` | Structured output schemas |
 
@@ -178,7 +178,7 @@ cp .env.example .env
 Edit `.env` and add your keys:
 
 ```env
-OPENAI_API_KEY=sk-...your-key-here...
+OPENROUTER_API_KEY=your_openrouter_api_key_here
 ```
 
 
@@ -215,7 +215,7 @@ Runs one query, prints the answer, and exits. Useful for scripting or quick look
 uv run python -m src.main --voice
 ```
 
-Requires a working microphone. The assistant speaks a welcome greeting, listens for your question (5-second recording windows), processes it through the full agent pipeline, and speaks the answer back via OpenAI TTS. Say "goodbye" to end the session.
+Requires a working microphone. The assistant speaks a welcome greeting, listens for your question (5-second recording windows), processes it through the full agent pipeline, and speaks the answer back via Kokoro TTS. Say "goodbye" to end the session.
 
 ---
 
@@ -320,16 +320,19 @@ When the support agent's LLM responds without making any tool calls and no tools
 
 | Variable | Required | Description |
 |---|---|---|
-| `OPENAI_API_KEY` | Yes | OpenAI API key for GPT-4o, embeddings, TTS, and Whisper |
+| `OPENROUTER_API_KEY` | Yes | OpenRouter key for chat, embeddings, TTS, and Whisper |
+| `OPENROUTER_CHAT_MODEL` | No | Chat model (default `openai/gpt-6-luna`) |
+| `OPENROUTER_EMBEDDING_MODEL` | No | Embedding model (default `openai/text-embedding-3-small`) |
+| `OPENROUTER_STT_MODEL` | No | Transcription model (default `openai/whisper-1`) |
 
 ### Models Used
 
 | Model | Usage |
 |---|---|
-| `gpt-4o` | Orchestrator classification, agent reasoning, response synthesis |
-| `text-embedding-3-small` | Product catalog vector embeddings for RAG |
-| `whisper-1` | Voice transcription (voice mode only) |
-| `tts-1` | Text-to-speech output (voice mode only) |
+| `openai/gpt-6-luna` | Orchestrator classification, agent reasoning, response synthesis |
+| `openai/text-embedding-3-small` | Product catalog vector embeddings for RAG |
+| `openai/whisper-1` | Voice transcription (voice mode only) |
+| `hexgrad/kokoro-82m` | Text-to-speech output (voice mode only) |
 
 ---
 
@@ -339,7 +342,7 @@ When the support agent's LLM responds without making any tool calls and no tools
 
 | Issue | Fix |
 |---|---|
-| `OPENAI_API_KEY is missing` | Copy `.env.example` to `.env` and add your key |
+| `OPENROUTER_API_KEY is missing` | Copy `.env.example` to `.env` and add your key |
 | `ModuleNotFoundError: src.rag` | Create `src/rag.py` — see the Installation section above |
 | `ModuleNotFoundError: src.voice` | Create `src/voice.py` or run without `--voice` |
 | HITL not triggering | Make sure `MemorySaver` is active (it's the default in `graph.py`) |

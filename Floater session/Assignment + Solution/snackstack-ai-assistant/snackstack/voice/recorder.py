@@ -1,5 +1,5 @@
 """
-voice/recorder.py — Microphone recording + OpenAI Whisper transcription.
+voice/recorder.py — Microphone recording + Whisper transcription (via OpenRouter).
 """
 
 import io
@@ -12,7 +12,7 @@ try:
 except ImportError:
     AUDIO_HW_AVAILABLE = False
 
-from snackstack.config import openai_client
+from snackstack.config import STT_MODEL, openai_client
 from snackstack.logger import setup_logger
 
 logger = setup_logger("snackstack.recorder")
@@ -53,7 +53,7 @@ class VoiceRecorder:
 
         try:
             resp = openai_client.audio.transcriptions.create(
-                model="whisper-1",
+                model=STT_MODEL,
                 file=buf,
             )
             return resp.text.strip()
